@@ -1,0 +1,140 @@
+﻿校园反诈哨兵 - 本地运行说明
+========================================
+
+这个 zip 是源代码，不是已经部署好的网站。
+每个人在自己的电脑上启动后，浏览器打开：
+
+    http://127.0.0.1:5000
+
+重要：127.0.0.1 只对“运行这个程序的这台电脑”有效。
+别人电脑上的 127.0.0.1 是别人的电脑，打不开你的服务。
+如果想让其他人访问，需要部署到公网服务器，见 DEPLOY-DOCKER.md。
+
+
+一、准备
+--------
+1. 安装 Python 3.10 或更高版本（推荐 3.12）。
+   Windows 安装时勾选 "Add Python to PATH"。
+2. 解压 zip，进入 campus-antifraud-agent 文件夹。
+3. 第一次运行需要联网安装依赖（Flask、waitress、jieba）。
+
+
+二、Windows 一键启动（推荐）
+----------------------------
+双击 start.bat。
+
+它会：
+- 创建 .venv
+- 安装依赖
+- 如果没有 .env，就复制 .env.example 为 .env（默认演示模式）
+- 启动服务
+
+然后浏览器打开：
+
+    http://127.0.0.1:5000
+
+如果双击后窗口一闪而过，请打开 PowerShell，按“三、手动启动”执行命令，
+看具体是哪一步报错。
+
+
+三、Windows 手动启动
+--------------------
+在项目文件夹中打开 PowerShell：
+
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    Copy-Item .env.example .env
+    python app.py
+
+如果提示“python 不是内部或外部命令”，可以试试：
+
+    py -3 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
+    Copy-Item .env.example .env
+    python app.py
+
+或者重新安装 Python 时勾选 Add Python to PATH。
+
+
+四、macOS / Linux 启动
+----------------------
+    bash start.sh
+
+或者手动：
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env
+    python app.py
+
+
+五、默认是演示模式
+------------------
+.env 里默认：
+
+    LLM_API_KEY=
+    MOCK_MODE=auto
+
+没有 API Key 时，页面仍然能打开、能对话、能生成报告、能玩陪练，
+但回答主要是知识库片段。
+
+想用真实大模型：
+
+    .\.venv\Scripts\python.exe scripts\setup_llm.py
+    .\.venv\Scripts\python.exe scripts\check_llm.py
+
+macOS / Linux：
+
+    .venv/bin/python scripts/setup_llm.py
+    .venv/bin/python scripts/check_llm.py
+
+
+六、停止服务
+------------
+在运行服务的窗口按 Ctrl+C，或直接关闭窗口。
+
+
+七、端口被占用
+--------------
+修改 .env 里的：
+
+    PORT=5000
+
+改成：
+
+    PORT=5001
+
+重新启动，浏览器打开：
+
+    http://127.0.0.1:5001
+
+
+八、常见问题
+------------
+1. 无法创建虚拟环境：
+   确认 Python 3.10+ 已安装并加入 PATH。
+
+2. pip 安装很慢：
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+3. 页面打不开：
+   确认启动窗口没有报错；确认地址是 http://127.0.0.1:5000；
+   确认没有其他程序占用端口。
+
+4. API 报错：
+   检查 .env 里的 Key、Base URL、模型名和余额；
+   也可以先把 MOCK_MODE=1，用演示模式验证页面。
+
+5. 换电脑后 .venv 不能用：
+   删除 .venv，重新运行 start.bat 或手动创建虚拟环境。
+
+
+九、注意
+--------
+- 不要把 .env 发给别人或提交到 Git，里面有 API Key。
+- .venv 是本机环境，不要拷贝到别的电脑。
+- 本 zip 不包含 .env 和 .venv；第一次运行会自动创建。
+- 想公开部署到服务器/域名，请看 DEPLOY-DOCKER.md。

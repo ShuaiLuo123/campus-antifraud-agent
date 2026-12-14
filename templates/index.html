@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园反诈哨兵 · 反诈与网络安全智能体</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="eyebrow">第九届全国大学生网络文化节 · 数智新技艺</span>
+      <span class="badge {{ 'badge-mock' if mock_mode else 'badge-live' }}">
+        {{ '演示模式' if mock_mode else '大模型已连接' }}
+      </span>
+    </div>
+    <div class="hero-main">
+      <div>
+        <h1>校园反诈哨兵</h1>
+        <p class="subtitle">面向高校学生的反诈与网络安全智能助手</p>
+      </div>
+      <div class="hero-stats">
+        <div><strong>{{ knowledge_docs }}</strong><span>份资料</span></div>
+        <div><strong>{{ knowledge_chunks }}</strong><span>个知识片段</span></div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <a class="text-link" href="{{ url_for('knowledge_page') }}">查看知识库</a>
+      <button id="clear-btn" class="text-btn" type="button">清空对话</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat-card">
+      <div class="tabs" role="tablist" aria-label="功能切换">
+        <button id="tab-chat" class="tab active" type="button" role="tab"
+                data-tab="chat" aria-selected="true" aria-controls="panel-chat">对话问答</button>
+        <button id="tab-report" class="tab" type="button" role="tab"
+                data-tab="report" aria-selected="false" aria-controls="panel-report">可疑信息鉴定</button>
+        <button id="tab-drill" class="tab" type="button" role="tab"
+                data-tab="drill" aria-selected="false" aria-controls="panel-drill">反诈陪练</button>
+      </div>
+
+      <div class="safety-banner">
+        <strong>安全提示：</strong>本作品仅用于反诈宣传教育，不提供攻击、破解或诈骗方法。请不要输入密码、验证码、身份证号、银行卡号等敏感信息。
+      </div>
+
+      <div id="panel-chat" class="tab-panel active" role="tabpanel" aria-labelledby="tab-chat">
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <div class="quick-wrap">
+          <span class="quick-label">试试问：</span>
+          <div class="quick-list">
+            <button class="quick-btn" type="button" data-prompt="这条短信是不是诈骗？">可疑短信</button>
+            <button class="quick-btn" type="button" data-prompt="刷单返利怎么识别？">刷单返利</button>
+            <button class="quick-btn" type="button" data-prompt="被骗了第一步做什么？">被骗怎么办</button>
+            <button class="quick-btn" type="button" data-prompt="校园网络安全要注意什么？">网络安全</button>
+            <button class="quick-btn" type="button" data-prompt="什么是帮信罪？">帮信罪</button>
+          </div>
+        </div>
+        <form id="chat-form" class="composer">
+          <textarea id="message-input" rows="1" maxlength="2000" placeholder="描述你遇到的情况，例如：有人让我先交保证金再放款……"></textarea>
+          <button id="send-btn" type="submit">发送</button>
+        </form>
+        <p class="fineprint">AI 生成内容已标注。回答仅供宣传教育参考，不能替代公安机关、律师或学校的专业意见。</p>
+      </div>
+
+      <div id="panel-report" class="tab-panel" role="tabpanel" aria-labelledby="tab-report">
+        <div class="report-intro">
+          <h2>可疑信息鉴定报告</h2>
+          <p>粘贴可疑短信、聊天记录或链接文字，生成风险等级、可疑点、建议动作和官方核实渠道。系统不会访问或点击链接。</p>
+        </div>
+
+        <form id="report-form" class="report-form">
+          <textarea id="report-input" rows="5" maxlength="3000"
+                    placeholder="例如：您好，您购买的商品有质量问题，我们将为您三倍退款，请点击链接填写银行卡信息……"></textarea>
+          <div class="report-actions">
+            <button id="report-btn" type="submit">生成鉴定报告</button>
+            <button id="report-clear-btn" class="secondary-btn" type="button">清空</button>
+          </div>
+        </form>
+
+        <div class="report-examples">
+          <span>示例：</span>
+          <button class="example-btn" type="button" data-example="刷单返利">刷单返利</button>
+          <button class="example-btn" type="button" data-example="冒充客服">冒充客服</button>
+          <button class="example-btn" type="button" data-example="冒充公检法">冒充公检法</button>
+          <button class="example-btn" type="button" data-example="注销校园贷">注销校园贷</button>
+        </div>
+
+        <div id="report-result" class="report-result" hidden></div>
+        <p class="fineprint">AI 生成内容，仅供反诈宣传教育参考；如遇诈骗或紧急情况，请拨打 110 或 96110。</p>
+      </div>
+
+      <div id="panel-drill" class="tab-panel" role="tabpanel" aria-labelledby="tab-drill">
+        <div class="drill-intro">
+          <h2>AI 反诈陪练</h2>
+          <p>选一个骗局场景，和模拟骗子过招；3 轮后 AI 复盘你做得好的地方和需要改进的地方。这是模拟演练，请勿当真。</p>
+        </div>
+
+        <div id="drill-scenarios" class="drill-scenarios"></div>
+
+        <div id="drill-room" class="drill-room" hidden>
+          <div class="drill-head">
+            <div class="drill-head-left">
+              <span class="drill-badge">模拟演练</span>
+              <strong id="drill-title">刷单返利</strong>
+            </div>
+            <span id="drill-turn" class="drill-turn">第 0 / 3 轮</span>
+          </div>
+          <div class="drill-warning">对方是模拟骗子，话术是固定脚本；不要输入真实姓名、银行卡、验证码，不要真的转账。</div>
+          <div id="drill-chat" class="drill-chat" aria-live="polite"></div>
+          <div id="drill-input-row" class="drill-input-row">
+            <textarea id="drill-input" rows="2" maxlength="500" placeholder="你会怎么回复？例如：我不垫付，我要先核实……"></textarea>
+            <button id="drill-send" type="button">回复</button>
+            <button id="drill-end" type="button" class="secondary-btn">结束并复盘</button>
+          </div>
+          <div id="drill-debrief" class="drill-debrief" hidden></div>
+          <button id="drill-restart" class="secondary-btn drill-restart" type="button" hidden>重新选择场景</button>
+        </div>
+
+        <p class="fineprint">AI 复盘由大模型生成；演示模式使用规则复盘。仅用于反诈宣传教育。</p>
+      </div>
+    </section>
+
+    <aside class="side-card">
+      <h2>这个助手能做什么</h2>
+      <ul>
+        <li>识别刷单、冒充客服、虚假投资等常见诈骗</li>
+        <li>分析可疑短信、聊天记录和链接文字</li>
+        <li>生成可疑信息鉴定报告：风险、可疑点、建议动作</li>
+        <li>AI 反诈陪练：和模拟骗子过招，3 轮后复盘</li>
+        <li>告诉你被骗后先做什么、找谁求助</li>
+        <li>提供密码、验证码、公共 Wi-Fi 等安全建议</li>
+      </ul>
+      <h2>记住三句话</h2>
+      <ol>
+        <li>不轻信陌生来电和链接</li>
+        <li>不向个人账户或不明平台转账</li>
+        <li>不向任何人提供密码和验证码</li>
+      </ol>
+      <div class="side-note">
+        <strong>紧急情况</strong><br>
+        立即拨打 <a href="tel:110">110</a>，反诈咨询拨打 <a href="tel:96110">96110</a>。
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>校园反诈哨兵 · 第九届全国大学生网络文化节参赛原型</span>
+    <span>模型：{{ '演示模式' if mock_mode else model }}</span>
+  </footer>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='report.js') }}"></script>
+<script src="{{ url_for('static', filename='drill.js') }}"></script>
+</body>
+</html>

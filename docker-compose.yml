@@ -1,0 +1,11 @@
+services:
+  antifraud:
+    build: .
+    container_name: campus-antifraud-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # 先用 5000:5000 直接测试 http://服务器IP:5000
+      # 配好 Nginx 后，建议改成 "127.0.0.1:5000:5000"，只让本机 Nginx 访问
+      - "5000:5000"

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识库 · 校园反诈哨兵</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="page">
+  <header class="hero compact">
+    <div class="hero-top">
+      <span class="eyebrow">知识库</span>
+      <a class="text-link" href="{{ url_for('index') }}">返回对话</a>
+    </div>
+    <h1>知识库</h1>
+    <p class="subtitle">智能体回答时检索的本地资料；正式参赛前请替换为学校保卫处、公安机关的权威资料。</p>
+  </header>
+
+  <main id="knowledge-list" class="knowledge-list">
+    <p class="loading">正在加载知识库……</p>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='knowledge.js') }}"></script>
+</body>
+</html>
